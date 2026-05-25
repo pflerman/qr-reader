@@ -7,6 +7,17 @@ import sys
 import cv2
 
 WINDOW_NAME = "QR Reader - Presioná Q para salir"
+WM_CLASS = "qr-reader"
+
+
+def set_wm_class(window_title: str, wm_class: str):
+    result = subprocess.run(
+        ["xdotool", "search", "--name", window_title],
+        capture_output=True, text=True,
+    )
+    for wid in result.stdout.strip().split("\n"):
+        if wid:
+            subprocess.run(["xdotool", "set_window", "--classname", wm_class, "--class", wm_class, wid])
 
 
 def copy_to_clipboard(text: str) -> bool:
@@ -30,6 +41,12 @@ def main():
     detector = cv2.QRCodeDetector()
 
     cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_AUTOSIZE)
+
+    ret, frame = cap.read()
+    if ret:
+        cv2.imshow(WINDOW_NAME, frame)
+        cv2.waitKey(100)
+        set_wm_class(WINDOW_NAME, WM_CLASS)
 
     print("Apuntá la cámara a un código QR...")
     print("Presioná Q para salir sin leer.")
